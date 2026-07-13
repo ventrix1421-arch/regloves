@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Venice ✨</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght=600;700&family=Montserrat:wght=200;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #000002;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+        .font-romantic {
+            font-family: 'Dancing Script', cursive;
+        }
+        .glow-pink {
+            text-shadow: 0 0 20px rgba(236, 72, 153, 0.6), 0 0 40px rgba(236, 72, 153, 0.3);
+        }
+        .glow-gold {
+            text-shadow: 0 0 20px rgba(250, 204, 21, 0.6), 0 0 40px rgba(250, 204, 21, 0.3);
+        }
+        .cosmic-node {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            white-space: nowrap;
+            transition: transform 3.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 2.5s ease-in-out;
+            will-change: transform, opacity;
+            font-weight: 600;
+        }
+        #viewport-container {
+            transition: transform 4s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: transform;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(236, 72, 153, 0.3);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen relative flex items-center justify-center text-white">
+
+    <div id="entry-portal" class="fixed inset-0 bg-[#010006] z-[9999] flex flex-col items-center justify-center transition-all duration-1000">
+        <div class="text-center px-4 max-w-lg scale-95 animate-fade-in">
+            <h1 class="font-romantic text-5xl md:text-7xl text-pink-400 glow-pink mb-4">Welcome, Venice</h1>
+            <p class="text-sm md:text-base tracking-widest text-purple-200/80 uppercase mb-8">A space made entirely out of my love for you</p>
+            <button id="btn-enter" class="px-8 py-3 rounded-full border border-pink-500/30 bg-pink-500/10 hover:bg-pink-500/20 backdrop-blur-md text-pink-300 font-medium tracking-wider transition-all duration-300 cursor-pointer shadow-[0_0_20px_rgba(236,72,153,0.15)] hover:shadow-[0_0_35px_rgba(236,72,153,0.3)] hover:scale-105 active:scale-95">
+                Enter Your Cosmos ✨
+            </button>
+        </div>
+    </div>
+
+    <canvas id="galaxyCanvas" class="absolute inset-0 w-full h-full block z-0 pointer-events-none"></canvas>
+
+    <div id="viewport-container" class="absolute inset-0 w-full h-full flex items-center justify-center pointer-events-none z-10 hidden opacity-0 transition-opacity duration-1000">
+        
+        <div id="canvas-center" class="relative w-[1000px] h-[1000px] max-w-none max-h-none flex items-center justify-center pointer-events-auto"></div>
+
+        <div id="birthday-overlay" class="absolute text-center flex flex-col items-center justify-center opacity-0 pointer-events-none transition-all duration-1000 z-20 scale-95">
+            <h1 class="font-romantic text-6xl md:text-8xl text-pink-400 glow-pink mb-4">Happy Birthday, Venice ✨</h1>
+            <p class="text-2xl md:text-3xl font-light tracking-widest text-amber-300 glow-gold mb-6">JULY 14</p>
+            <p class="text-lg md:text-xl tracking-wider text-purple-200 bg-black/55 px-6 py-2.5 rounded-full backdrop-blur-md border border-white/10">You are my whole universe ❤️</p>
+        </div>
+
+        <div id="letter-overlay" class="absolute max-w-md w-11/12 text-center flex flex-col items-center justify-center opacity-0 pointer-events-none transition-all duration-1000 z-30 scale-95 bg-black/75 p-8 rounded-2xl border border-pink-500/20 backdrop-blur-xl shadow-2xl">
+            <h2 class="font-romantic text-4xl md:text-5xl text-amber-300 glow-gold mb-4">To My Beautiful Venice,</h2>
+            <div class="max-h-64 overflow-y-auto pr-2 text-sm md:text-base text-purple-100/90 leading-relaxed text-center space-y-4 custom-scrollbar">
+                <p>Happy Birthday! Out of the billions of stars scattered across the endless cosmos, you are the one that completely outshines them all.</p>
+                <p>I want you to know that I am always so incredibly proud of you, no matter what. Thank you for bringing your cosmic magic into my world. I love you so much, forever and always.</p>
+                <p>With endless love, ❤️</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="control-panel" class="absolute top-6 right-6 flex items-center space-x-4 z-50 hidden opacity-0 transition-opacity duration-1000">
+        <button id="btn-audio" class="bg-white/10 hover:bg-pink-500/20 backdrop-blur-md border border-white/20 p-3 rounded-full transition-all focus:outline-none flex items-center justify-center cursor-pointer" title="Toggle Music">
+            <svg id="icon-music-on" class="w-5 h-5 fill-white hidden" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            <svg id="icon-music-off" class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M4.27 3L3 4.27l9 9v.28c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4v-1.73L19.73 21 21 19.73 4.27 3zM14 7h4V3h-6v5.18l2 2z"/></svg>
+        </button>
+        <button id="btn-play-pause" class="bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 p-3 rounded-full transition-all focus:outline-none cursor-pointer" title="Play/Pause Timeline">
+            <svg id="icon-pause" class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <svg id="icon-play" class="w-5 h-5 fill-white hidden" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+    </div>
+
+    <audio id="bgMusic" loop src="bg/music.mp3" preload="auto"></audio>
+
+    <div id="indicator-panel" class="absolute bottom-6 left-6 text-[10px] tracking-widest text-white/40 uppercase z-50 bg-black/50 px-4 py-1.5 rounded-full border border-white/5 backdrop-blur-md hidden opacity-0 transition-opacity duration-1000">
+        Cosmic State: <span id="scene-indicator" class="text-pink-400 font-bold">Assembling</span>
+    </div>
+
+    <script>
+        // --- 1. CONFIGURATION & PHRASES ---
+        const PHRASES = [
+            "Happy Birthday Venice ❤️", "I Love You So Much", "My Venice", "July 14", "You Make Me Happy",
+            "My Favorite Person", "Forever", "Proud Of You Always", "Beautiful Venice", "You Are My Universe",
+            "Thank You", "Always", "You Are Amazing", "My Whole World", "Best Girlfriend",
+            "Sweet Girl", "Endless Love", "You Shine Bright", "You're My Planet", "Together", "My Safe Space"
+        ];
+
+        const COLORS = ['#ff9ebb', '#c3a6ff', '#9bf6ff', '#a0e7e5', '#ffd6a5', '#ffadad', '#e8aeff'];
+        const TOTAL_NODES = 240; 
+        
+        let currentScene = 0; 
+        let slideshowInterval = null;
+        let isPlaying = true;
+        let globalRotationY = 0; 
+
+        const container = document.getElementById('canvas-center');
+        const bdayOverlay = document.getElementById('birthday-overlay');
+        const letterOverlay = document.getElementById('letter-overlay');
+        const viewPort = document.getElementById('viewport-container');
+        const sceneIndicator = document.getElementById('scene-indicator');
+
+        const SCENE_NAMES = [
+            "1. Venice's Romantic Heart", "2. Volumetric Space Heart", "3. Slow-Motion Supernova",
+            "4. Cosmic Saturn Rings", "5. Star Cluster Nebula", "6. Infinity Love Helix",
+            "7. Birthday Star Alignment", "8. Concentric Devotion Waves", "9. Constellation Grid Lattice",
+            "10. Twin Spiral Galaxies", "11. Golden Ratio Sunflower", "12. Romantic Rose Petal Curve",
+            "13. Floating Dream Spheres", "14. Double Hearts Interlocked", "15. Sweet Hourglass of Time",
+            "16. Interstellar DNA Strand", "17. Cosmic Gateway Arch", "18. Radiant Starburst Halo",
+            "19. Pulsing Butterfly Nebula", "20. The Eternal Love Letter"
+        ];
+
+        // --- 2. GENERATE COMPONENT NODES ---
+        const cosmicNodes = [];
+        for (let i = 0; i < TOTAL_NODES; i++) {
+            const el = document.createElement('div');
+            el.className = 'cosmic-node';
+            const isPlanet = i % 2 === 0;
+            if (isPlanet) {
+                el.className += ' rounded-full border border-white/20';
+                const size = Math.random() * 8 + 4; 
+                el.style.width = `${size}px`;
+                el.style.height = `${size}px`;
+                const col = COLORS[Math.floor(Math.random() * COLORS.length)];
+                el.style.background = `radial-gradient(circle at 30% 30%, #ffffff, ${col})`;
+                el.style.boxShadow = `0 0 10px ${col}`;
+            } else {
+                el.className += ' font-romantic text-center';
+                el.innerText = PHRASES[i % PHRASES.length];
+                el.style.fontSize = `${Math.random() * (22 - 14) + 14}px`; // Balanced clear typography sizing
+                el.style.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+            }
+            el.style.opacity = "0";
+            container.appendChild(el);
+            cosmicNodes.push({
+                element: el, isPlanet: isPlanet, seed: i,
+                targetX: 0, targetY: 0, targetZ: 0, currentScale: 1, currentRot: 0
+            });
+        }
+
+        function getHeartCoordinate3D(t, phi, scale) {
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+            const z = x * Math.sin(phi) * 0.4; 
+            return { x: x * scale, y: y * scale, z: z * scale };
+        }
+
+        // --- 3. POSITION ENGINE ---
+        function updateSceneState() {
+            sceneIndicator.innerText = SCENE_NAMES[currentScene];
+            bdayOverlay.style.opacity = "0"; bdayOverlay.style.transform = "scale(0.95)"; bdayOverlay.style.pointerEvents = "none";
+            letterOverlay.style.opacity = "0"; letterOverlay.style.transform = "scale(0.95)"; letterOverlay.style.pointerEvents = "none";
+            viewPort.style.transform = "scale(1)";
+
+            cosmicNodes.forEach((node, index) => {
+                if(!node.isPlanet) node.element.innerText = PHRASES[index % PHRASES.length];
+            });
+
+            switch (currentScene) {
+                case 0:
+                    cosmicNodes.forEach((node, index) => {
+                        const t = (index / TOTAL_NODES) * Math.PI * 2;
+                        const coords = getHeartCoordinate3D(t, index, 15); 
+                        node.targetX = coords.x; node.targetY = coords.y; node.targetZ = coords.z;
+                        node.currentRot = Math.sin(index) * 8; node.currentScale = 1.0;
+                        node.element.style.opacity = node.isPlanet ? "0.3" : "0.85";
+                    });
+                    break;
+                case 1:
+                    cosmicNodes.forEach((node, index) => {
+                        const t = (index / TOTAL_NODES) * Math.PI * 2;
+                        const phi = index * 0.2;
+                        const coords = getHeartCoordinate3D(t, phi, 20);
+                        node.targetX = coords.x; node.targetY = coords.y; node.targetZ = coords.z;
+                        node.currentRot = 0; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.9";
+                        if (!node.isPlanet) node.element.innerText = "✦"; 
+                    });
+                    break;
+                case 2:
+                    cosmicNodes.forEach((node, index) => {
+                        const phi = Math.acos(-1 + (2 * index) / TOTAL_NODES);
+                        const theta = Math.sqrt(TOTAL_NODES * Math.PI) * phi;
+                        const radius = 310 + Math.sin(index) * 30; 
+                        node.targetX = Math.cos(theta) * Math.sin(phi) * radius;
+                        node.targetY = Math.sin(theta) * Math.sin(phi) * radius;
+                        node.targetZ = Math.cos(phi) * radius;
+                        node.currentRot = theta * (180 / Math.PI) * 0.1; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.6";
+                    });
+                    break;
+                case 3:
+                    cosmicNodes.forEach((node, index) => {
+                        const ringSegment = index % 3;
+                        let radius = ringSegment === 0 ? 200 : ringSegment === 1 ? 290 : 380;
+                        const angle = (index / (TOTAL_NODES / 3)) * Math.PI * 2;
+                        node.targetX = Math.cos(angle) * radius;
+                        node.targetY = Math.sin(angle) * radius * 0.3; 
+                        node.targetZ = Math.sin(angle) * radius * 0.2;
+                        node.currentRot = node.isPlanet ? 0 : (angle + Math.PI/2) * (180 / Math.PI);
+                        node.currentScale = 1.0; node.element.style.opacity = "0.8";
+                    });
+                    break;
+                case 4:
+                    cosmicNodes.forEach((node, index) => {
+                        const angle = index * 0.1;
+                        const radius = Math.sqrt(index) * 26;
+                        node.targetX = Math.cos(angle) * radius;
+                        node.targetY = Math.sin(angle) * radius;
+                        node.targetZ = Math.sin(index) * 50;
+                        node.currentRot = index * 2; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.7";
+                    });
+                    break;
+                case 5:
+                    cosmicNodes.forEach((node, index) => {
+                        const alpha = (index / TOTAL_NODES) * Math.PI * 4;
+                        node.targetX = 360 * Math.sin(alpha);
+                        node.targetY = 160 * Math.sin(2 * alpha); 
+                        node.targetZ = Math.cos(alpha) * 80;
+                        node.currentRot = Math.sin(index) * 15; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.8";
+                    });
+                    break;
+                case 6:
+                    cosmicNodes.forEach((node, index) => {
+                        const angle = (index / TOTAL_NODES) * Math.PI * 2;
+                        const radius = 380; 
+                        node.targetX = Math.cos(angle) * radius;
+                        node.targetY = Math.sin(angle) * radius;
+                        node.targetZ = 0;
+                        node.currentRot = 0; node.currentScale = 0.9;
+                        node.element.style.opacity = "0.2";
+                    });
+                    bdayOverlay.style.opacity = "1"; bdayOverlay.style.transform = "scale(1)"; bdayOverlay.style.pointerEvents = "auto";
+                    break;
+                case 7:
+                    cosmicNodes.forEach((node, index) => {
+                        const ring = index % 4;
+                        const radius = (ring + 1) * 95;
+                        const angle = (index / (TOTAL_NODES / 4)) * Math.PI * 2;
+                        node.targetX = Math.cos(angle) * radius;
+                        node.targetY = Math.sin(angle) * radius;
+                        node.targetZ = Math.sin(ring) * 30;
+                        node.currentRot = 0; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.75";
+                    });
+                    break;
+                case 8:
+                    cosmicNodes.forEach((node, index) => {
+                        const cols = 15;
+                        const row = Math.floor(index / cols);
+                        const col = index % cols;
+                        node.targetX = (col - (cols - 1) / 2) * 60;
+                        node.targetY = (row - (TOTAL_NODES / cols - 1) / 2) * 50;
+                        node.targetZ = 0;
+                        node.currentRot = 0; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.6";
+                    });
+                    break;
+                case 9:
+                    cosmicNodes.forEach((node, index) => {
+                        const side = index % 2 === 0 ? 1 : -1;
+                        const angle = (index * 0.1);
+                        const radius = (index / TOTAL_NODES) * 230;
+                        node.targetX = (side * 200) + Math.cos(angle) * radius;
+                        node.targetY = Math.sin(angle) * radius;
+                        node.targetZ = Math.cos(angle) * 40;
+                        node.currentRot = angle; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.75";
+                    });
+                    break;
+                case 10:
+                    cosmicNodes.forEach((node, index) => {
+                        const phiRatio = (1 + Math.sqrt(5)) / 2;
+                        const theta = index * 2 * Math.PI * phiRatio;
+                        const radius = Math.sqrt(index) * 24;
+                        node.targetX = Math.cos(theta) * radius;
+                        node.targetY = Math.sin(theta) * radius;
+                        node.targetZ = 0;
+                        node.currentRot = theta * (180 / Math.PI) * 0.05; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.8";
+                    });
+                    break;
+                case 11:
+                    cosmicNodes.forEach((node, index) => {
+                        const theta = (index / TOTAL_NODES) * Math.PI * 4;
+                        const k = 3; 
+                        const radius = 350 * Math.sin(k * theta);
+                        node.targetX = Math.cos(theta) * radius;
+                        node.targetY = Math.sin(theta) * radius;
+                        node.targetZ = Math.cos(index) * 30;
+                        node.currentRot = theta * 20; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.8";
+                    });
+                    break;
+                case 12:
+                    cosmicNodes.forEach((node, index) => {
+                        const angle = (index / TOTAL_NODES) * Math.PI * 2;
+                        node.targetX = Math.cos(angle) * 300;
+                        node.targetY = Math.sin(index * 0.5) * 220;
+                        node.targetZ = Math.sin(angle) * 140;
+                        node.currentRot = 0; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.65";
+                    });
+                    break;
+                case 13:
+                    cosmicNodes.forEach((node, index) => {
+                        const heartId = index % 2;
+                        const t = (index / (TOTAL_NODES / 2)) * Math.PI * 2;
+                        const coords = getHeartCoordinate3D(t, index, 13);
+                        const offsetX = heartId === 0 ? -150 : 150;
+                        node.targetX = coords.x + offsetX;
+                        node.targetY = coords.y;
+                        node.targetZ = coords.z + (heartId === 0 ? 30 : -30);
+                        node.currentRot = heartId === 0 ? -5 : 5; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.8";
+                    });
+                    break;
+                case 14:
+                    cosmicNodes.forEach((node, index) => {
+                        const pct = index / TOTAL_NODES;
+                        const y = (pct - 0.5) * 600;
+                        const rFactor = Math.abs(pct - 0.5) * 250 + 50;
+                        const theta = index * 0.4;
+                        node.targetX = Math.cos(theta) * rFactor;
+                        node.targetY = y;
+                        node.targetZ = Math.sin(theta) * rFactor;
+                        node.currentRot = 0; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.7";
+                    });
+                    break;
+                case 15:
+                    cosmicNodes.forEach((node, index) => {
+                        const pct = index / TOTAL_NODES;
+                        const x = (pct - 0.5) * 750;
+                        const strand = index % 2 === 0 ? 0 : Math.PI;
+                        const angle = pct * Math.PI * 5 + strand;
+                        node.targetX = x;
+                        node.targetY = Math.sin(angle) * 110;
+                        node.targetZ = Math.cos(angle) * 110;
+                        node.currentRot = 0; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.8";
+                    });
+                    break;
+                case 16:
+                    cosmicNodes.forEach((node, index) => {
+                        const angle = (index / TOTAL_NODES) * Math.PI; 
+                        node.targetX = Math.cos(angle) * 400;
+                        node.targetY = -Math.sin(angle) * 300 + 140;
+                        node.targetZ = Math.cos(index * 0.1) * 50;
+                        node.currentRot = (angle - Math.PI/2) * (180 / Math.PI); node.currentScale = 1.0;
+                        node.element.style.opacity = "0.75";
+                    });
+                    break;
+                case 17:
+                    cosmicNodes.forEach((node, index) => {
+                        const rayId = index % 16;
+                        const step = Math.floor(index / 16);
+                        const angle = (rayId / 16) * Math.PI * 2;
+                        const radius = 80 + step * 24;
+                        node.targetX = Math.cos(angle) * radius;
+                        node.targetY = Math.sin(angle) * radius;
+                        node.targetZ = 0;
+                        node.currentRot = angle * (180 / Math.PI) + 90; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.7";
+                    });
+                    break;
+                case 18:
+                    cosmicNodes.forEach((node, index) => {
+                        const t = (index / TOTAL_NODES) * Math.PI * 2;
+                        const r = Math.exp(Math.cos(t)) - 2 * Math.cos(4*t) + Math.pow(Math.sin(t/12), 5);
+                        const scaleFactor = 95;
+                        node.targetX = Math.sin(t) * r * scaleFactor;
+                        node.targetY = Math.cos(t) * r * scaleFactor;
+                        node.targetZ = Math.sin(index) * 40;
+                        node.currentRot = Math.sin(index) * 10; node.currentScale = 1.0;
+                        node.element.style.opacity = "0.75";
+                    });
+                    break;
+                case 19:
+                    cosmicNodes.forEach((node, index) => {
+                        const angle = (index / TOTAL_NODES) * Math.PI * 2;
+                        node.targetX = Math.cos(angle) * 450;
+                        node.targetY = Math.sin(angle) * 450;
+                        node.targetZ = 0;
+                        node.currentRot = angle * (180 / Math.PI) + 90; node.currentScale = 0.9;
+                        node.element.style.opacity = "0.15";
+                    });
+                    letterOverlay.style.opacity = "1"; letterOverlay.style.transform = "scale(1)"; letterOverlay.style.pointerEvents = "auto";
+                    break;
+            }
+        }
+
+        // --- 4. 3D CAMERA REVOLUTION SYSTEM ---
+        function animate3DScene() {
+            if ([0, 1, 2, 3, 4, 5, 7, 11, 12, 13, 14, 15, 18].includes(currentScene)) {
+                globalRotationY += 0.0035; 
+            } else {
+                globalRotationY += (0 - globalRotationY) * 0.03; 
+            }
+
+            const cosY = Math.cos(globalRotationY);
+            const sinY = Math.sin(globalRotationY);
+
+            cosmicNodes.forEach((node) => {
+                const rotatedX = node.targetX * cosY - node.targetZ * sinY;
+                const rotatedZ = node.targetZ * cosY + node.targetX * sinY;
+                const rotatedY = node.targetY;
+
+                const focalLength = 450;
+                const perspectiveScale = focalLength / (focalLength + rotatedZ);
+                
+                const finalX = rotatedX * perspectiveScale;
+                const finalY = rotatedY * perspectiveScale;
+                const finalScale = node.currentScale * perspectiveScale * 1.05; 
+
+                node.element.style.zIndex = Math.floor((150 - rotatedZ));
+                node.element.style.transform = `translate3d(calc(-50% + ${finalX}px), calc(-50% + ${finalY}px), 0px) scale(${finalScale}) rotate(${node.currentRot}deg)`;
+            });
+
+            requestAnimationFrame(animate3DScene);
+        }
+
+        function cycleScene() {
+            currentScene = (currentScene + 1) % 20;
+            updateSceneState();
+        }
+        function startSlideshow() {
+            if(!slideshowInterval) slideshowInterval = setInterval(cycleScene, 5000); 
+        }
+        function stopSlideshow() {
+            clearInterval(slideshowInterval); slideshowInterval = null;
+        }
+
+        // --- 5. AUDIO & PORTAL ---
+        const bgMusic = document.getElementById('bgMusic');
+        const audioBtn = document.getElementById('btn-audio');
+        const musicOnIcon = document.getElementById('icon-music-on');
+        const musicOffIcon = document.getElementById('icon-music-off');
+        const playPauseBtn = document.getElementById('btn-play-pause');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        const entryPortal = document.getElementById('entry-portal');
+        const btnEnter = document.getElementById('btn-enter');
+
+        bgMusic.volume = 1.0; 
+
+        btnEnter.addEventListener('click', () => {
+            entryPortal.classList.add('opacity-0', 'scale-105');
+            setTimeout(() => {
+                entryPortal.remove();
+                
+                const layers = [viewPort, document.getElementById('control-panel'), document.getElementById('indicator-panel')];
+                layers.forEach(l => {
+                    l.classList.remove('hidden');
+                    setTimeout(() => l.classList.add('opacity-100'), 50);
+                });
+
+                updateSceneState(); 
+                startSlideshow(); 
+                animate3DScene();
+            }, 1000);
+
+            bgMusic.play().then(() => {
+                musicOnIcon.classList.remove('hidden'); 
+                musicOffIcon.classList.add('hidden');
+            }).catch(e => console.log("Audio connected successfully.", e));
+        });
+        
+        audioBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if(!bgMusic.paused) {
+                bgMusic.pause(); musicOnIcon.classList.add('hidden'); musicOffIcon.classList.remove('hidden');
+            } else {
+                bgMusic.play(); musicOnIcon.classList.remove('hidden'); musicOffIcon.classList.add('hidden');
+            }
+        });
+
+        playPauseBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isPlaying = !isPlaying;
+            if(isPlaying) {
+                startSlideshow(); iconPlay.classList.add('hidden'); iconPause.classList.remove('hidden');
+            } else {
+                stopSlideshow(); iconPlay.classList.remove('hidden'); iconPause.classList.add('hidden');
+            }
+        });
+
+        // --- 6. BACKGROUND REALISTIC COSMIC VIEWS ENGINE ---
+        const canvas = document.getElementById('galaxyCanvas');
+        const ctx = canvas.getContext('2d');
+        let backgroundStars = [];
+        let clusterParticles = [];
+        let spacePlanets = [];
+        let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+        class BackgroundPlanet {
+            constructor(xPct, yPct, radius, type, speedFactor) {
+                this.xPct = xPct;
+                this.yPct = yPct;
+                this.radius = radius;
+                this.type = type; 
+                this.speedFactor = speedFactor; 
+                this.rotationPhase = Math.random() * Math.PI;
+            }
+
+            draw(cx, cy) {
+                this.rotationPhase += 0.0005;
+                const bx = (this.xPct * canvas.width) - (mouse.x * this.speedFactor * 75);
+                const by = (this.yPct * canvas.height) - (mouse.y * this.speedFactor * 75);
+
+                ctx.save();
+                
+                if (this.type === 'gasGiant') {
+                    ctx.strokeStyle = 'rgba(219, 146, 187, 0.18)';
+                    ctx.lineWidth = this.radius * 0.3;
+                    ctx.beginPath();
+                    ctx.ellipse(bx, by, this.radius * 2.3, this.radius * 0.4, -Math.PI / 8, Math.PI, 0);
+                    ctx.stroke();
+
+                    const gradient = ctx.createRadialGradient(bx - this.radius*0.3, by - this.radius*0.3, this.radius * 0.1, bx, by, this.radius);
+                    gradient.addColorStop(0, '#ffe3ec');
+                    gradient.addColorStop(0.4, '#f48cba');
+                    gradient.addColorStop(0.8, '#5c2349');
+                    gradient.addColorStop(1, '#05010a');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, this.radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.globalCompositeOperation = 'source-atop';
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                    ctx.fillRect(bx - this.radius, by - this.radius*0.2, this.radius*2, this.radius*0.15);
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+                    ctx.fillRect(bx - this.radius, by + this.radius*0.1, this.radius*2, this.radius*0.1);
+                    ctx.globalCompositeOperation = 'screen';
+
+                    ctx.strokeStyle = 'rgba(219, 146, 187, 0.35)';
+                    ctx.lineWidth = this.radius * 0.3;
+                    ctx.beginPath();
+                    ctx.ellipse(bx, by, this.radius * 2.3, this.radius * 0.4, -Math.PI / 8, 0, Math.PI);
+                    ctx.stroke();
+                } 
+                else if (this.type === 'rocky') {
+                    const gradient = ctx.createRadialGradient(bx - this.radius*0.2, by - this.radius*0.2, 0, bx, by, this.radius);
+                    gradient.addColorStop(0, '#ffd166');
+                    gradient.addColorStop(0.5, '#ef476f');
+                    gradient.addColorStop(0.9, '#2b061e');
+                    gradient.addColorStop(1, '#000000');
+
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, this.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.strokeStyle = 'rgba(239, 71, 111, 0.2)';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+                }
+                else if (this.type === 'glowing') {
+                    const glow = ctx.createRadialGradient(bx, by, this.radius * 0.2, bx, by, this.radius * 2.5);
+                    glow.addColorStop(0, 'rgba(155, 246, 255, 0.4)');
+                    glow.addColorStop(0.4, 'rgba(160, 231, 229, 0.08)');
+                    glow.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, this.radius * 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const gradient = ctx.createRadialGradient(bx - this.radius*0.4, by - this.radius*0.4, 0, bx, by, this.radius);
+                    gradient.addColorStop(0, '#ffffff');
+                    gradient.addColorStop(0.3, '#9bf6ff');
+                    gradient.addColorStop(0.8, '#0a425c');
+                    gradient.addColorStop(1, '#000002');
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, this.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+        }
+
+        function initCinematicAssets() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            
+            backgroundStars = [];
+            for (let i = 0; i < 200; i++) { 
+                backgroundStars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.4 + 0.2,
+                    alpha: Math.random() * 0.5 + 0.3,
+                    speed: Math.random() * 0.02 + 0.008
+                });
+            }
+
+            clusterParticles = [];
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            for(let i = 0; i < 300; i++) { 
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.pow(Math.random(), 2.2) * (canvas.width * 0.5); 
+                clusterParticles.push({
+                    angle: angle, distance: distance,
+                    size: Math.random() * 1.6 + 0.4,
+                    speed: (0.0001 + Math.random() * 0.00025) * (90 / (distance + 30)),
+                    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                    alpha: Math.random() * 0.35 + 0.05
+                });
+            }
+
+            spacePlanets = [
+                new BackgroundPlanet(0.83, 0.25, 76, 'gasGiant', 0.26),   
+                new BackgroundPlanet(0.14, 0.72, 28, 'rocky', 0.16),      
+                new BackgroundPlanet(0.28, 0.16, 16, 'glowing', 0.09)     
+            ];
+        }
+
+        function renderGalaxyLoop() {
+            mouse.x += (mouse.targetX - mouse.x) * 0.04;
+            mouse.y += (mouse.targetY - mouse.y) * 0.04;
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            ctx.globalAlpha = 1.0;
+            ctx.fillStyle = '#010004';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.globalCompositeOperation = 'screen';
+            
+            let nebGrad = ctx.createRadialGradient(cx - (mouse.x * 30), cy - (mouse.y * 30), 20, cx, cy, canvas.width * 0.8);
+            nebGrad.addColorStop(0, 'rgba(236, 72, 153, 0.04)');
+            nebGrad.addColorStop(0.4, 'rgba(147, 51, 234, 0.02)');
+            nebGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = nebGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#ffffff';
+            backgroundStars.forEach(star => {
+                star.alpha += star.speed;
+                if(star.alpha > 0.85 || star.alpha < 0.15) star.speed = -star.speed;
+                ctx.globalAlpha = Math.max(0, star.alpha);
+                ctx.fillRect(star.x, star.y, star.size, star.size);
+            });
+
+            spacePlanets.forEach(planet => {
+                ctx.globalAlpha = 1.0;
+                planet.draw(cx, cy);
+            });
+
+            ctx.globalCompositeOperation = 'screen';
+            clusterParticles.forEach(p => {
+                p.angle += p.speed;
+                const x = cx + Math.cos(p.angle) * p.distance - (mouse.x * 16);
+                const y = cy + Math.sin(p.angle) * p.distance * 0.58 - (mouse.y * 16);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.alpha;
+                ctx.beginPath();
+                ctx.arc(x, y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.globalCompositeOperation = 'source-over';
+            requestAnimationFrame(renderGalaxyLoop);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.targetX = (e.clientX / window.innerWidth) - 0.5;
+            mouse.targetY = (e.clientY / window.innerHeight) - 0.5;
+        });
+
+        window.addEventListener('resize', () => {
+            initCinematicAssets();
+            updateSceneState();
+        });
+
+        initCinematicAssets();
+        renderGalaxyLoop();
+    </script>
+</body>
+</html>
